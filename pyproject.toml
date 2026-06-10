@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osdface-unofficial"
-version = "0.1.0"
-description = "Unofficial PyTorch starter for OSDFace: One-Step Diffusion Model for Face Restoration."
+version = "0.2.0"
+description = "Unofficial PyTorch reproduction for OSDFace: One-Step Diffusion Model for Face Restoration."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

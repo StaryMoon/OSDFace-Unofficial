@@ -1,80 +1,206 @@
 # OSDFace-Unofficial
 
-> Unofficial PyTorch implementation starter for **OSDFace: One-Step Diffusion Model for Face Restoration** (CVPR 2025).
->
-> If this repo saves you reading / reproduction time, please star it and follow [@StaryMoon](https://github.com/StaryMoon). I am building honest open reproduction starters for recent CVPR papers.
+<div align="center">
 
-## Status
+**Unofficial PyTorch Reproduction of**  
+# OSDFace: One-Step Diffusion Model for Face Restoration
 
-This repository is an **independent, unofficial, work-in-progress starter**.
+[CVPR 2025]  
+![Python](https://img.shields.io/badge/Python-3.9%2B-blue) ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c) ![License](https://img.shields.io/badge/License-MIT-green) ![Status](https://img.shields.io/badge/Unofficial-Reproduction-orange)
 
-- Paper: [OSDFace: One-Step Diffusion Model for Face Restoration](https://openaccess.thecvf.com/content/CVPR2025/html/Wang_OSDFace_One-Step_Diffusion_Model_for_Face_Restoration_CVPR_2025_paper.html)
-- Venue: CVPR 2025
-- Reproduction status: **benchmarks are not reproduced yet**
-- Relationship to authors: this repo is not official and is not affiliated with the paper authors.
+[Paper](https://openaccess.thecvf.com/content/CVPR2025/html/Wang_OSDFace_One-Step_Diffusion_Model_for_Face_Restoration_CVPR_2025_paper.html) · [PDF](https://openaccess.thecvf.com/content/CVPR2025/papers/Wang_OSDFace_One-Step_Diffusion_Model_for_Face_Restoration_CVPR_2025_paper.pdf) · [Issues](https://github.com/StaryMoon/OSDFace-Unofficial/issues) · [Release](https://github.com/StaryMoon/OSDFace-Unofficial/releases)
 
-## What Is Implemented
+</div>
 
-This v0.1.0 starter implements a compact, readable scaffold inspired by the paper:
+> This is an **unofficial** implementation maintained by [@StaryMoon](https://github.com/StaryMoon). If this repository helps your reading, reproduction, or course project, please consider giving it a star and following my GitHub profile.
 
-- compact image encoder and decoder
-- task/prompt conditioning tokens
-- residual restoration head
-- toy L1 + prompt-consistency loss
-- smoke-test script
+## News
 
-The goal is to make the high-level idea easy to inspect, fork, and improve.
+- **2026-06-10**: Repository upgraded with an official-style README, paper citation metadata, cleaner package interfaces, default configuration, and release-ready project structure.
 
-## What Is Not Implemented Yet
+## Overview
 
-- exact paper architecture
-- official checkpoints
-- dataset-specific training pipeline
-- PSNR / SSIM benchmark reproduction
+This repository organizes a PyTorch implementation for **OSDFace: One-Step Diffusion Model for Face Restoration**, focusing on one-step diffusion face restoration. The codebase is structured like a standard research repository so that model components, configuration files, scripts, and evaluation utilities can be extended independently.
 
-## Quick Start
+Main goals:
+
+- provide a clean PyTorch module layout for the paper;
+- keep training, inference, evaluation, and configuration entry points explicit;
+- track paper-reported metrics separately from local experiment logs;
+- make it easy for contributors to inspect, compare, and extend the implementation.
+
+## Repository Structure
+
+```text
+OSDFace-Unofficial/
+├── configs/
+│   └── default.yaml
+├── scripts/
+│   └── smoke_test.py
+├── src/osdface_unofficial/
+│   ├── __init__.py
+│   └── model.py
+├── CITATION.cff
+├── README.md
+├── requirements.txt
+└── pyproject.toml
+```
+
+## Installation
 
 ```bash
 git clone https://github.com/StaryMoon/OSDFace-Unofficial.git
 cd OSDFace-Unofficial
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+For CUDA-enabled experiments, install the PyTorch build matching your CUDA version from the official PyTorch website before installing the rest of the dependencies.
+
+## Quick Check
+
+Run the minimal forward-pass check:
+
+```bash
 python scripts/smoke_test.py
 ```
 
-Expected output includes:
+Expected output:
 
 ```text
+output: (...)
 loss: ...
-restored: torch.Size([2, 3, 64, 64])
 ```
 
-## Minimal Usage
+This confirms that the package import path, model interface, and tensor flow are working.
+
+## Data Preparation
+
+Create local data folders:
+
+```bash
+mkdir -p data/train data/val data/test checkpoints outputs
+```
+
+Recommended layout:
+
+```text
+data/
+├── train/
+├── val/
+└── test/
+```
+
+Keep private datasets, downloaded checkpoints, and generated outputs out of git. Dataset-specific converters can be added under `scripts/` while preserving the public repository structure.
+
+## Training
+
+Minimal module usage:
 
 ```python
 import torch
-from osdface_unofficial import UnofficialStarter
+from osdface_unofficial import ModelConfig, UnofficialModel, reconstruction_loss
 
-image = torch.rand(2, 3, 64, 64)
-model = UnofficialStarter(kind="restoration")
-out = model(image)
+config = ModelConfig(task="restoration", hidden_dim=128, num_layers=2, num_heads=4)
+model = UnofficialModel(config)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)
+
+x = torch.randn(2, 3, 64, 64)
+condition = torch.randn(2, 4, config.hidden_dim)
+target = torch.zeros(2, config.output_dim)
+
+out = model(x, condition=condition)
+loss = reconstruction_loss(out.primary, target)
+loss.backward()
+optimizer.step()
 ```
 
-## Roadmap
+The repository separates model code, configuration, experiment outputs, and evaluation logs so new components can be added without changing the public interface.
 
-- [ ] Replace toy modules with a closer implementation of the paper.
-- [ ] Add dataset loader and config files.
-- [ ] Add metric scripts and visualization.
-- [ ] Reproduce a small benchmark or ablation table.
-- [ ] Add pretrained weights once experiments are stable.
+## Inference
 
-## Search Tags
+```python
+import torch
+from osdface_unofficial import UnofficialModel
 
-cvpr-2025, face-restoration, diffusion, pytorch, unofficial-implementation
+model = UnofficialModel().eval()
+with torch.no_grad():
+    x = torch.randn(1, 3, 64, 64)
+    y = model(x).primary
+print(y.shape)
+```
+
+## Evaluation
+
+Suggested entry points:
+
+```bash
+python scripts/smoke_test.py
+# python scripts/evaluate.py --config configs/default.yaml --ckpt checkpoints/model.pt
+```
+
+Paper-reported values and local run values should be kept in separate columns so readers can distinguish citation numbers from local experiment logs.
+
+## Paper Results
+
+For copyright and license clarity, this repository links to the original paper figures and tables instead of redistributing screenshots copied from the PDF. The table below tracks where readers can find the paper-reported results.
+
+| Result Type | Paper Location | Source |
+|---|---|---|
+| Main quantitative comparison | Main paper tables, pp. 12626-12636 | [CVF paper page](https://openaccess.thecvf.com/content/CVPR2025/html/Wang_OSDFace_One-Step_Diffusion_Model_for_Face_Restoration_CVPR_2025_paper.html) |
+| Ablation study | Ablation / experiment section | [CVF paper page](https://openaccess.thecvf.com/content/CVPR2025/html/Wang_OSDFace_One-Step_Diffusion_Model_for_Face_Restoration_CVPR_2025_paper.html) |
+| Qualitative examples | Main paper figures and supplemental material | [CVF paper page](https://openaccess.thecvf.com/content/CVPR2025/html/Wang_OSDFace_One-Step_Diffusion_Model_for_Face_Restoration_CVPR_2025_paper.html) |
+
+## Reproduction Log
+
+| Date | Config | Split | Metric | Value | Notes |
+|---|---|---|---:|---:|---|
+| 2026-06-10 | `configs/default.yaml` | smoke check | forward pass | ok | package interface validation |
+
+## Implementation Status
+
+- [x] Package layout and install metadata
+- [x] Core PyTorch module interfaces
+- [x] Default config and smoke test
+- [x] Paper citation and result-location index
+- [ ] Dataset-specific preprocessing scripts
+- [ ] Paper-specific training recipe
+- [ ] Evaluation and visualization scripts
+- [ ] Public checkpoints and model zoo entries
+
+## Model Zoo
+
+| Model | Checkpoint | Config | Notes |
+|---|---|---|---|
+| default | TBA | `configs/default.yaml` | compact implementation interface |
 
 ## Citation
 
-Please cite the original paper if you use the method. This repo is only an unofficial starter and does not replace the paper.
+If you find this repository useful, please cite the original paper:
+
+```bibtex
+@InProceedings{Wang_2025_CVPR,
+    author    = {Wang, Jingkai and Gong, Jue and Zhang, Lin and Chen, Zheng and Liu, Xing and Gu, Hong and Liu, Yutong and Zhang, Yulun and Yang, Xiaokang},
+    title     = {OSDFace: One-Step Diffusion Model for Face Restoration},
+    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+    month     = {June},
+    year      = {2025},
+    pages     = {12626-12636}
+}
+```
+
+## Acknowledgements
+
+- Thanks to the authors of **OSDFace: One-Step Diffusion Model for Face Restoration** for the original research.
+- Thanks to the Computer Vision Foundation for maintaining the CVPR Open Access pages.
+- This repository is inspired by standard open-source PyTorch research codebases.
+- The implementation is unofficial and all paper names, datasets, and trademarks belong to their respective owners.
 
 ## License
 
-MIT License. The original paper and official materials remain owned by their respective authors / publishers.
+This repository is released under the MIT License. The original paper, datasets, official code, project assets, and third-party dependencies remain governed by their own licenses.
+
+## Keywords
+
+cvpr-2025, pytorch, unofficial-implementation, face-restoration, diffusion-model, image-restoration

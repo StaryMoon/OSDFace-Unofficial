@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the original paper."
+title: "OSDFace: One-Step Diffusion Model for Face Restoration"
+type: software
+authors:
+  - family-names: Liu
+    given-names: Minghao
+repository-code: "https://github.com/StaryMoon/OSDFace-Unofficial"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "OSDFace: One-Step Diffusion Model for Face Restoration"
+  authors:
+  - family-names: Wang
+    given-names: Jingkai
+  - family-names: Gong
+    given-names: Jue
+  - family-names: Zhang
+    given-names: Lin
+  - family-names: Chen
+    given-names: Zheng
+  - family-names: Liu
+    given-names: Xing
+  - family-names: Gu
+    given-names: Hong
+  - family-names: Liu
+    given-names: Yutong
+  - family-names: Zhang
+    given-names: Yulun
+  - family-names: Yang
+    given-names: Xiaokang
+  conference: "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)"
+  year: 2025
+  url: "https://openaccess.thecvf.com/content/CVPR2025/html/Wang_OSDFace_One-Step_Diffusion_Model_for_Face_Restoration_CVPR_2025_paper.html"
